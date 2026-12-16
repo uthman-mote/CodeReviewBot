@@ -1,3 +1,5 @@
+'use client'
+
 import Link from 'next/link'
 import { useState } from 'react'
 
@@ -9,8 +11,10 @@ export default function HomePage() {
     alert(`Thanks for your interest! We'll be in touch at ${email}`)
   }
 
-  const clientId = encodeURIComponent(process.env.NEXT_PUBLIC_GITHUB_CLIENT_ID)
-  const redirectUri = encodeURIComponent(`${process.env.NEXT_PUBLIC_SITE_URL}/api/auth/github/callback`)
+  const clientId = encodeURIComponent(process.env.NEXT_PUBLIC_GITHUB_CLIENT_ID || process.env.GITHUB_CLIENT_ID || '')
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ||
+    (typeof window !== 'undefined' ? window.location.origin : '')
+  const redirectUri = encodeURIComponent(`${siteUrl}/api/auth/github/callback`)
   const scope = 'repo'
   const githubUrl = `https://github.com/login/oauth/authorize?client_id=${clientId}&redirect_uri=${redirectUri}&scope=${scope}`
 

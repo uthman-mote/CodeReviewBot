@@ -1,5 +1,7 @@
 import { exchangeCodeForToken } from '../../../../lib/github'
-import { supabase } from '../../../../lib/supabase'
+import { getSupabaseAdmin } from '../../../../lib/supabase'
+import { NextResponse } from 'next/server'
+import { SESSION_COOKIE, sessionCookieOptions, signSession } from '../../../../lib/session'
 
 export async function POST(request) {
   try {
@@ -27,14 +29,14 @@ export async function POST(request) {
     }
 
     // Get user info from GitHub
-    const response = await fetch('https://api.github.com/user', {
+    const githubResponse = await fetch('https://api.github.com/user', {
       headers: {
         Authorization: `token ${accessToken}`,
         Accept: 'application/vnd.github.v3+json',
       },
     })
 
-    const githubUser = await response.json()
+    const githubUser = await githubResponse.json()
 
     if (!githubUser.login) {
       return new Response(JSON.stringify({ error: 'Failed to get user info' }), {
@@ -44,7 +46,8 @@ export async function POST(request) {
     }
 
     // Upsert user in Supabase
-    const { error } = await supabase.from('users').upsert({
+    const admin = getSupabaseAdmin()
+    const { error } = await admin.from('users').upsert({
       github_id: githubUser.id,
       github_username: githubUser.login,
       github_email: githubUser.email,
@@ -60,7 +63,7 @@ export async function POST(request) {
       })
     }
 
-    return new Response(JSON.stringify({
+    const resultResponse = NextResponse.json({
       success: true,
       user: {
         id: githubUser.id,
@@ -68,10 +71,9 @@ export async function POST(request) {
         email: githubUser.email,
         avatar: githubUser.avatar_url,
       },
-    }), {
-      status: 200,
-      headers: { 'Content-Type': 'application/json' },
     })
+    resultResponse.cookies.set(SESSION_COOKIE, signSession(githubUser.id), sessionCookieOptions())
+    return resultResponse
   } catch (error) {
     console.error('Auth error:', error)
     return new Response(JSON.stringify({ error: 'Server error' }), {
@@ -79,10 +81,4 @@ export async function POST(request) {
       headers: { 'Content-Type': 'application/json' },
     })
   }
-}
-
-export const config = {
-  api: {
-    bodyParser: true,
-  },
 }

@@ -1,14 +1,17 @@
 'use client'
 
 import { useState } from 'react'
-import { useRouter } from 'next/navigation'
 
 export default function LoginPage() {
   const [loading, setLoading] = useState(false)
-  const router = useRouter()
+  const authError = typeof window !== 'undefined'
+    ? new URLSearchParams(window.location.search).get('error')
+    : null
 
-  const clientId = encodeURIComponent(process.env.NEXT_PUBLIC_GITHUB_CLIENT_ID)
-  const redirectUri = encodeURIComponent(`${process.env.NEXT_PUBLIC_SITE_URL}/api/auth/github/callback`)
+  const clientId = encodeURIComponent(process.env.NEXT_PUBLIC_GITHUB_CLIENT_ID || process.env.GITHUB_CLIENT_ID || '')
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ||
+    (typeof window !== 'undefined' ? window.location.origin : '')
+  const redirectUri = encodeURIComponent(`${siteUrl}/api/auth/github/callback`)
   const scope = 'repo'
 
   const githubUrl = `https://github.com/login/oauth/authorize?client_id=${clientId}&redirect_uri=${redirectUri}&scope=${scope}`
@@ -42,12 +45,20 @@ export default function LoginPage() {
         <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
           <div className="py-8 px-4 shadow bg-white sm:rounded-md sm:px-6">
             <button
-              onClick={() => window.location.href = githubUrl}
+              onClick={() => {
+                setLoading(true)
+                window.location.href = githubUrl
+              }}
               disabled={loading}
               className="w-full flex justify-center items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-gray-800 hover:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500"
             >
               {loading ? 'Redirecting...' : 'Continue with GitHub'}
             </button>
+            {authError && (
+              <p className="mt-4 text-sm text-center text-red-700" role="alert">
+                GitHub sign-in could not be completed. Please try again.
+              </p>
+            )}
 
             <div className="mt-6">
               <a href="/pricing" className="block text-center text-sm text-gray-500 hover:text-gray-700">

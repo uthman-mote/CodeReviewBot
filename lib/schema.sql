@@ -25,6 +25,8 @@ CREATE TABLE IF NOT EXISTS projects (
   created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
   updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
+CREATE UNIQUE INDEX IF NOT EXISTS idx_projects_user_owner_repo
+  ON projects(user_id, owner, repo);
 
 -- Reviews table
 CREATE TABLE IF NOT EXISTS reviews (
