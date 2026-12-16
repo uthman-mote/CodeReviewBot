@@ -13,7 +13,6 @@ export async function POST(request) {
       })
     }
 
-    // Exchange code for GitHub token
     const accessToken = await exchangeCodeForToken(
       code,
       process.env.GITHUB_CLIENT_ID,

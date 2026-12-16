@@ -64,37 +64,10 @@ CREATE TABLE IF NOT EXISTS subscriptions (
 CREATE INDEX IF NOT EXISTS idx_users_github_id ON users(github_id);
 CREATE INDEX IF NOT EXISTS idx_projects_user_id ON projects(user_id);
 CREATE INDEX IF NOT EXISTS idx_reviews_user_id ON reviews(user_id);
-CREATE INDEX IF NOT EXISTS idx_reviews_project_id ON reviews(project_id);
 CREATE INDEX IF NOT EXISTS idx_subscriptions_user_id ON subscriptions(user_id);
-CREATE INDEX IF NOT EXISTS idx_subscriptions_paddle_id ON subscriptions(paddle_subscription_id);
 
 -- Enable row level security
 ALTER TABLE users ENABLE ROW LEVEL SECURITY;
 ALTER TABLE projects ENABLE ROW LEVEL SECURITY;
 ALTER TABLE reviews ENABLE ROW LEVEL SECURITY;
 ALTER TABLE subscriptions ENABLE ROW LEVEL SECURITY;
-
--- Row level security policies
-CREATE POLICY IF NOT EXISTS "Users can view own data"
-ON users FOR SELECT USING (auth.uid() = id);
-
-CREATE POLICY IF NOT EXISTS "Users can update own data"
-ON users FOR UPDATE USING (auth.uid() = id);
-
-CREATE POLICY IF NOT EXISTS "Users can view own projects"
-ON projects FOR SELECT USING (auth.uid() = user_id);
-
-CREATE POLICY IF NOT EXISTS "Users can create projects"
-ON projects FOR INSERT WITH CHECK (auth.uid() = user_id);
-
-CREATE POLICY IF NOT EXISTS "Users can update own projects"
-ON projects FOR UPDATE USING (auth.uid() = user_id);
-
-CREATE POLICY IF NOT EXISTS "Users can view own reviews"
-ON reviews FOR SELECT USING (auth.uid() = user_id);
-
-CREATE POLICY IF NOT EXISTS "Users can create reviews"
-ON reviews FOR INSERT WITH CHECK (auth.uid() = user_id);
-
-CREATE POLICY IF NOT EXISTS "Users can view own subscriptions"
-ON subscriptions FOR SELECT USING (auth.uid() = user_id);

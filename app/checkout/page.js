@@ -1,22 +1,16 @@
-import { useState, useEffect } from 'react'
-import { useRouter } from 'next/navigation'
-import { PLANS, generateCheckoutUrl } from '../../lib/subscriptions'
+'use client'
+
+import { useState } from 'react'
+import { PLANS } from '../../lib/subscriptions'
 
 export default function CheckoutPage() {
   const [planId, setPlanId] = useState('starter')
   const [loading, setLoading] = useState(false)
-  const router = useRouter()
 
   const handleSubscribe = async () => {
     setLoading(true)
-    try {
-      // In a real app, you'd get the userId from auth
-      const checkoutUrl = generateCheckoutUrl('demo-user', planId, `${process.env.NEXT_PUBLIC_SITE_URL}/dashboard`)
-      window.location.href = checkoutUrl
-    } catch (error) {
-      console.error('Checkout error:', error)
-      setLoading(false)
-    }
+    const checkoutUrl = `https://paddle.com/checkout?vendor=${process.env.NEXT_PUBLIC_PADDLE_VENDOR_ID}&product=${process.env.NEXT_PUBLIC_PADDLE_PRODUCT_ID}&checkoutUrl=${encodeURIComponent(process.env.NEXT_PUBLIC_SITE_URL)}`
+    window.location.href = checkoutUrl
   }
 
   const plan = PLANS[planId] || PLANS.STARTER

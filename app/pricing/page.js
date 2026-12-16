@@ -1,13 +1,14 @@
+'use client'
+
 import { useState } from 'react'
-import { PLANS, generateCheckoutUrl } from '../../lib/subscriptions'
+import { PLANS } from '../../lib/subscriptions'
 
 export default function PricingPage() {
   const [loadingPlan, setLoadingPlan] = useState(null)
 
   const handleSubscribe = async (planId) => {
     setLoadingPlan(planId)
-    // In a real app, you'd get the userId from auth
-    const checkoutUrl = generateCheckoutUrl('demo-user', planId, `${process.env.NEXT_PUBLIC_SITE_URL}/dashboard`)
+    const checkoutUrl = `https://paddle.com/checkout?vendor=${process.env.NEXT_PUBLIC_PADDLE_VENDOR_ID}&product=${process.env.NEXT_PUBLIC_PADDLE_PRODUCT_ID}&checkoutUrl=${encodeURIComponent(process.env.NEXT_PUBLIC_SITE_URL)}`
     window.location.href = checkoutUrl
   }
 
@@ -22,7 +23,7 @@ export default function PricingPage() {
             <div className="flex items-center space-x-4">
               <a href="/" className="text-sm text-gray-500 hover:text-gray-700">Home</a>
               <a href="/dashboard" className="text-sm text-gray-500 hover:text-gray-700">Dashboard</a>
-              <a href="/pricing" className="text-sm font-medium text-gray-700">Pricing</a>
+              <a href="/login" className="text-sm font-medium text-gray-700">Sign In</a>
             </div>
           </div>
         </div>
@@ -41,7 +42,7 @@ export default function PricingPage() {
             <div key={plan.id} className="bg-white rounded-lg shadow divide-y divide-gray-200">
               <div className="px-6 py-8">
                 <h3 className="text-lg font-medium text-gray-900">{plan.name}</h3>
-                <p className="mt-4 text-gray-500">{plan.features.join(' • ')}</p>
+                <p className="mt-4 text-sm text-gray-500">{plan.features.join(' • ')}</p>
                 <div className="mt-6">
                   <span className="text-4xl font-bold text-gray-900">
                     ${plan.price}
@@ -53,7 +54,7 @@ export default function PricingPage() {
                 <button
                   onClick={() => handleSubscribe(plan.id)}
                   disabled={loadingPlan === plan.id || plan.price === 0}
-                  className="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 text-base font-medium text-white bg-gray-800 hover:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 text-base font-medium text-white bg-gray-800 hover:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {loadingPlan === plan.id
                     ? 'Redirecting...'

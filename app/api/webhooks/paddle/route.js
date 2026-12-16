@@ -1,17 +1,27 @@
-import { handlePaddleWebhook } from '../../../../lib/subscriptions'
+import { supabase } from '../../../../lib/supabase'
 
 export async function POST(request) {
   try {
     const event = await request.json()
 
-    // Verify webhook signature (Paddle-specific)
-    // In production, verify the webhook signature using Paddle's secret key
-    // const signature = request.headers.get('paddle-signature')
-    // if (!verifySignature(signature, JSON.stringify(event), process.env.PADDLE_WEBHOOK_SECRET)) {
-    //   return new Response('Unauthorized', { status: 401 })
-    // }
+    const { data, error } = await supabase
+      .from('subscriptions')
+      .upsert({
+        paddle_subscription_id: event.data.id,
+        user_email: event.data.customer_email_address,
+        plan_id: event.data.product_id,
+        price: event.data.amount,
+        status: event.data.status,
+        updated_at: new Date().toISOString(),
+      }, { onConflict: 'paddle_subscription_id' })
 
-    await handlePaddleWebhook(event)
+    if (error) {
+      console.error('Webhook error:', error)
+      return new Response(JSON.stringify({ error: 'Database error' }), {
+        status: 500,
+        headers: { 'Content-Type': 'application/json' },
+      })
+    }
 
     return new Response(JSON.stringify({ received: true }), {
       status: 200,
