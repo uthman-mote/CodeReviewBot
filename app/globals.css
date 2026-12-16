@@ -1,0 +1,19 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply antialiased;
+  }
+}
+
+@layer utilities {
+  .gradient-text {
+    @apply text-transparent bg-clip-head bg-gradient-to-r from-blue-500 to-teal-400;
+  }
+}
+
+html {
+  scroll-behavior: smooth;
+}
