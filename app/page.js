@@ -11,12 +11,15 @@ export default function HomePage() {
     alert(`Thanks for your interest! We'll be in touch at ${email}`)
   }
 
-  const clientId = encodeURIComponent(process.env.NEXT_PUBLIC_GITHUB_CLIENT_ID || process.env.GITHUB_CLIENT_ID || '')
+  const clientId = (process.env.NEXT_PUBLIC_GITHUB_CLIENT_ID || '').trim()
+  const githubConfigured = Boolean(clientId)
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ||
     (typeof window !== 'undefined' ? window.location.origin : '')
   const redirectUri = encodeURIComponent(`${siteUrl}/api/auth/github/callback`)
   const scope = 'repo'
-  const githubUrl = `https://github.com/login/oauth/authorize?client_id=${clientId}&redirect_uri=${redirectUri}&scope=${scope}`
+  const githubUrl = githubConfigured
+    ? `https://github.com/login/oauth/authorize?client_id=${encodeURIComponent(clientId)}&redirect_uri=${redirectUri}&scope=${scope}`
+    : null
 
   return (
     <div className="min-h-screen bg-white">
@@ -44,12 +47,18 @@ export default function HomePage() {
         </div>
 
         <div className="mt-10 text-center">
-          <a
-            href={githubUrl}
-            className="inline-flex items-center justify-center rounded-md bg-gray-800 px-5 py-3 text-sm font-medium text-white hover:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2"
-          >
-            Sign in with GitHub
-          </a>
+          {githubUrl ? (
+            <a
+              href={githubUrl}
+              className="inline-flex items-center justify-center rounded-md bg-gray-800 px-5 py-3 text-sm font-medium text-white hover:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2"
+            >
+              Sign in with GitHub
+            </a>
+          ) : (
+            <p className="text-sm text-red-700" role="alert">
+              GitHub sign-in is not configured. Set NEXT_PUBLIC_GITHUB_CLIENT_ID.
+            </p>
+          )}
         </div>
 
         <div className="mt-16 grid grid-cols-1 gap-x-12 gap-y-10 sm:grid-cols-2 lg:max-w-3xl lg:grid-cols-3">

@@ -8,13 +8,16 @@ export default function LoginPage() {
     ? new URLSearchParams(window.location.search).get('error')
     : null
 
-  const clientId = encodeURIComponent(process.env.NEXT_PUBLIC_GITHUB_CLIENT_ID || process.env.GITHUB_CLIENT_ID || '')
+  const clientId = (process.env.NEXT_PUBLIC_GITHUB_CLIENT_ID || '').trim()
+  const githubConfigured = Boolean(clientId)
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ||
     (typeof window !== 'undefined' ? window.location.origin : '')
   const redirectUri = encodeURIComponent(`${siteUrl}/api/auth/github/callback`)
   const scope = 'repo'
 
-  const githubUrl = `https://github.com/login/oauth/authorize?client_id=${clientId}&redirect_uri=${redirectUri}&scope=${scope}`
+  const githubUrl = githubConfigured
+    ? `https://github.com/login/oauth/authorize?client_id=${encodeURIComponent(clientId)}&redirect_uri=${redirectUri}&scope=${scope}`
+    : null
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -46,14 +49,20 @@ export default function LoginPage() {
           <div className="py-8 px-4 shadow bg-white sm:rounded-md sm:px-6">
             <button
               onClick={() => {
+                if (!githubUrl) return
                 setLoading(true)
                 window.location.href = githubUrl
               }}
-              disabled={loading}
+              disabled={loading || !githubUrl}
               className="w-full flex justify-center items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-gray-800 hover:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500"
             >
-              {loading ? 'Redirecting...' : 'Continue with GitHub'}
+              {loading ? 'Redirecting...' : githubUrl ? 'Continue with GitHub' : 'GitHub sign-in not configured'}
             </button>
+            {!githubUrl && (
+              <p className="mt-4 text-sm text-center text-red-700" role="alert">
+                Set NEXT_PUBLIC_GITHUB_CLIENT_ID in the deployment environment.
+              </p>
+            )}
             {authError && (
               <p className="mt-4 text-sm text-center text-red-700" role="alert">
                 GitHub sign-in could not be completed. Please try again.
