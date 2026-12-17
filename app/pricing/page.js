@@ -8,8 +8,30 @@ export default function PricingPage() {
 
   const handleSubscribe = async (planId) => {
     setLoadingPlan(planId)
-    const checkoutUrl = `https://paddle.com/checkout?vendor=${process.env.NEXT_PUBLIC_PADDLE_VENDOR_ID}&product=${process.env.NEXT_PUBLIC_PADDLE_PRODUCT_ID}&checkoutUrl=${encodeURIComponent(process.env.NEXT_PUBLIC_SITE_URL)}`
-    window.location.href = checkoutUrl
+    if (planId === 'free') {
+      setLoadingPlan(null)
+      window.location.href = '/login'
+      return
+    }
+
+    const priceId = planId === 'starter'
+      ? process.env.NEXT_PUBLIC_PADDLE_PRICE_STARTER_ID
+      : process.env.NEXT_PUBLIC_PADDLE_PRICE_PRO_ID
+    const token = process.env.NEXT_PUBLIC_PADDLE_CLIENT_TOKEN
+
+    if (!priceId || !token || !window.Paddle) {
+      alert('Paddle checkout is not configured. Please try again later.')
+      setLoadingPlan(null)
+      return
+    }
+
+    window.Paddle.Initialize({ token })
+    window.Paddle.Checkout.open({
+      items: [{ priceId, quantity: 1 }],
+      settings: {
+        successUrl: `${process.env.NEXT_PUBLIC_SITE_URL || window.location.origin}/dashboard`,
+      },
+    })
   }
 
   return (
