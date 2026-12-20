@@ -72,8 +72,8 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <nav className="bg-white shadow border-b border-gray-200">
+    <div className="min-h-screen bg-slate-50 text-slate-900">
+      <nav className="bg-white border-b border-slate-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between h-16 items-center">
             <div className="flex items-center">
@@ -94,14 +94,14 @@ export default function DashboardPage() {
         </div>
       </nav>
 
-      <main className="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
-        <div className="text-center mb-8">
-          <h1 className="text-2xl font-bold text-gray-900">Dashboard</h1>
+      <main className="max-w-6xl mx-auto px-4 py-10 sm:px-6 lg:px-8">
+        <div className="mb-8">
+          <h1 className="text-3xl font-bold tracking-tight text-slate-900">Dashboard</h1>
           <p className="mt-2 text-sm text-gray-500">Track your code review statistics and productivity</p>
         </div>
 
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-3 mb-8">
-          <div className="bg-white overflow-hidden shadow rounded-lg p-6">
+          <div className="bg-white overflow-hidden border border-slate-200 shadow-sm rounded-2xl p-6">
             <div className="flex items-center">
               <div className="flex-shrink-0">
                 <span className="text-2xl font-bold text-gray-900">{reviews.length}</span>
@@ -114,7 +114,7 @@ export default function DashboardPage() {
             </div>
           </div>
 
-          <div className="bg-white overflow-hidden shadow rounded-lg p-6">
+          <div className="bg-white overflow-hidden border border-slate-200 shadow-sm rounded-2xl p-6">
             <div className="flex items-center">
               <div className="flex-shrink-0">
                 <span className="text-2xl font-bold text-gray-900">{projects.length}</span>
@@ -127,7 +127,7 @@ export default function DashboardPage() {
             </div>
           </div>
 
-          <div className="bg-white overflow-hidden shadow rounded-lg p-6">
+          <div className="bg-white overflow-hidden border border-slate-200 shadow-sm rounded-2xl p-6">
             <div className="flex items-center">
               <div className="flex-shrink-0">
                 <span className="text-2xl font-bold text-gray-900">
@@ -143,7 +143,7 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        <form onSubmit={submitReview} className="mb-8 bg-white shadow rounded-lg p-6">
+        <form onSubmit={submitReview} className="mb-8 bg-white border border-slate-200 shadow-sm rounded-2xl p-6">
           <h3 className="text-lg font-medium text-gray-900">Review a Pull Request</h3>
           {error && (
             <p className="mt-3 text-sm text-red-700" role="alert">{error}</p>
@@ -182,7 +182,7 @@ export default function DashboardPage() {
           </div>
         </form>
 
-        <div className="bg-white shadow rounded-lg">
+        <div className="bg-white border border-slate-200 shadow-sm rounded-2xl">
           <div className="px-6 py-5 border-b border-gray-200">
             <h3 className="text-lg font-medium text-gray-900">Recent Activity</h3>
           </div>
