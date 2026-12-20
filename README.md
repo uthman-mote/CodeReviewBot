@@ -134,3 +134,15 @@ npm run build
 ## License
 
 MIT
+
+## Keeping deployments in sync
+
+Work from a checkout that tracks `origin/main`. Before starting release work, run
+`git fetch origin` and `git status -sb`. Update a clean main checkout with
+`git pull --ff-only`. If Git reports divergence, preserve local work on a
+separate branch and reconcile it before publishing.
+
+Commit intended changes, then run `git push` from the tracking main checkout.
+Confirm the production deployment in Vercel is Ready and its Git commit SHA
+matches `git rev-parse HEAD`. GitHub edits made through a connector also create
+commits, so fetch and fast-forward the local checkout before the next edit.
